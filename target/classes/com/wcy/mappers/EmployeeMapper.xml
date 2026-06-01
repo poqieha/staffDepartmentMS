@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wcy.mappers.EmployeeMapper">
+
+    <!-- 基础字段 -->
+    <sql id="Base_Column_List">id
+    , name, gender, phone, salary, dept_id</sql>
+
+    <!-- 新增（返回自增主键） -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO employee (name, gender, phone, salary, dept_id)
+        VALUES (#{name}, #{gender}, #{phone}, #{salary}, #{deptId})
+    </insert>
+
+    <delete id="deleteById">DELETE
+                            FROM employee
+                            WHERE id = #{id}</delete>
+
+    <update id="update">
+        UPDATE employee
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="salary != null">salary = #{salary},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultType="com.wcy.pojo.Employee">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM employee WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.wcy.pojo.Employee">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM employee
+    </select>
+
+    <!-- 联表查询员工+部门信息 (一对一) -->
+    <resultMap id="EmployeeWithDeptMap" type="com.wcy.pojo.Employee">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="phone" property="phone"/>
+        <result column="salary" property="salary"/>
+        <result column="dept_id" property="deptId"/>
+        <association property="dept" javaType="com.wcy.pojo.Dept" column="dept_id"
+                     select="com.wcy.mappers.DeptMapper.selectById" fetchType="eager"/>
+    </resultMap>
+
+    <select id="selectWithDept" resultMap="EmployeeWithDeptMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM employee
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="deptId != null and deptId != 0">
+                AND dept_id = #{deptId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 动态SQL多条件查询 -->
+    <select id="selectByCondition" resultType="com.wcy.pojo.Employee">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM employee
+        <where>
+            <if test="name != null and name != ''">name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="deptId != null and deptId != 0">AND dept_id = #{deptId}</if>
+            <if test="gender != null and gender != ''">AND gender = #{gender}</if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/backend/src/main/resources/com/wcy/mappers/AttendanceMapper.xml" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/backend/src/main/resources/com/wcy/mappers/DeptMapper.xml" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/backend/src/main/resources/com/wcy/mappers/EmployeeMapper.xml" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/backend/src/sql/init.sql" dialect="MySQL" />
+  </component>
+</project>

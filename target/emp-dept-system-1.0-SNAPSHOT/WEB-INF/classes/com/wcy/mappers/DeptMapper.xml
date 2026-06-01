@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wcy.mappers.DeptMapper">
+    <sql id="Base_Column_List">id
+    , name, description</sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dept (name, description)
+        VALUES (#{name}, #{description})
+    </insert>
+    <delete id="deleteById">DELETE
+                            FROM dept
+                            WHERE id = #{id}</delete>
+    <update id="update">
+        UPDATE dept
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <select id="selectById" resultType="com.wcy.pojo.Dept">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dept WHERE id = #{id}
+    </select>
+    <select id="selectAll" resultType="com.wcy.pojo.Dept">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dept
+    </select>
+
+    <!-- 一对多：查询部门并延迟加载员工列表 -->
+    <resultMap id="DeptWithEmployeesMap" type="com.wcy.pojo.Dept">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <collection property="employees" ofType="com.wcy.pojo.Employee" column="id"
+                    select="com.wcy.mappers.EmployeeMapper.selectByDeptId" fetchType="lazy"/>
+    </resultMap>
+
+    <select id="selectDeptWithEmployees" resultMap="DeptWithEmployeesMap">
+        SELECT id, name, description
+        FROM dept
+        WHERE id = #{id}
+    </select>
+</mapper>
